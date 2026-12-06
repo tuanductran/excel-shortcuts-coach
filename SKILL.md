@@ -37,6 +37,7 @@ Help users complete Excel work efficiently and safely with keyboard-first instru
 - `tests/test_search_shortcuts.py`: regression tests for CSV integrity and platform/category/keyword search. Run with `python3 -m unittest discover -s tests -v` from this skill directory.
 - `scripts/benchmark_search.py`: generate temporary, schema-valid catalogs and measure CSV load/validation plus full-scan search at configurable scales; run with `python3 scripts/benchmark_search.py --sizes 10000,50000,100000 --repeats 7` from this skill directory. Results report load time and search p50/p95 without enforcing machine-dependent thresholds.
 - `tests/test_benchmark_search.py`: smoke tests for the benchmark harness, included in the same unittest discovery command.
+- `templates/`: role-specific starter outlines for finance/accounting, sales/CRM, HR/recruiting, project management, operations/inventory, data analysis/BI, education, and healthcare administration. Load the matching template for an industry-specific cheat sheet or training exercise; resolve every candidate catalog ID and confirm its platform, context, source, and verification date before presenting it.
 
 Load the catalog only when a lookup, list audit, training plan, or data export needs it. Update it only after confirming the shortcut and source. Preserve a source and verification date for every verified record.
 

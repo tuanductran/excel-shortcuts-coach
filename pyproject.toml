@@ -1,0 +1,21 @@
+[project]
+name = "excel-shortcuts-coach"
+version = "0.1.0"
+description = "Agent Skill for searching, verifying, and teaching Microsoft Excel keyboard shortcuts"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = []
+
+[dependency-groups]
+dev = ["ruff>=0.14.0"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

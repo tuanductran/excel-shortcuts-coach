@@ -1,25 +1,26 @@
 # Contributing
 
-Thank you for helping improve Excel Shortcuts Coach. Keep all files in the skill package in English, including catalog prose, script comments, tests, and documentation.
+Thank you for helping improve Excel Shortcuts Coach. Keep all files in the skill package in English, including catalog prose, scripts, tests, templates, and documentation.
 
 ## Before changing shortcut records
 
 Read `references/catalog_schema.md`. Verify the exact platform-specific shortcut, action, context, and caveats against an authoritative source. Prefer current Microsoft Support documentation. Do not infer a macOS shortcut from a Windows shortcut. Add the direct source URL and an ISO `verified_on` date for each verified record. Preserve stable IDs and do not reuse retired IDs.
 
-Keep `references/shortcut_catalog.csv` as curated source data. Do not add generated benchmark rows to the bundled catalog; the benchmark creates disposable files under a temporary directory.
+Keep `references/shortcut_catalog.csv` as curated source data. Do not add generated benchmark rows to it. If an industry template references a record, keep the ID valid and ensure the template does not claim broader platform support than the catalog.
 
-## Code and tests
+## Python environment and checks
 
-The scripts target Python 3.10 or newer and use the standard library only. Keep changes narrowly scoped and provide regression tests for behavior changes, malformed catalog data, or edge cases.
-
-From the repository root, run:
+The scripts target Python 3.10 or newer. Runtime code uses the standard library. Install the locked development environment with uv:
 
 ```bash
-python3 -m unittest discover -s tests -v
-python3 -m py_compile scripts/search_shortcuts.py scripts/benchmark_search.py
+uv sync --locked
+uv run --locked python -m unittest discover -s tests -v
+uv run --locked ruff check scripts tests
 ```
 
-For performance work, run the benchmark separately and report the tested row counts, repetition count, and measured statistics. Do not add brittle machine-specific timing assertions to the unit test suite.
+Update `uv.lock` when changing `pyproject.toml` dependencies. Keep the project non-packaged unless a distributable Python package is intentionally introduced. Add regression tests for behavior changes, malformed catalog data, and template references.
+
+For performance work, run the benchmark separately and report tested row counts, repetition count, and measured statistics. Do not add brittle machine-specific timing assertions to unit tests.
 
 ## Pull requests
 

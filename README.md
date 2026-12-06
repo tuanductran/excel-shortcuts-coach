@@ -1,57 +1,62 @@
 # Excel Shortcuts Coach
 
-An Agent Skill for looking up, verifying, teaching, and organizing Microsoft Excel keyboard shortcuts across Windows, macOS, and Excel for the web. It combines a source-tracked catalog with platform- and context-aware guidance; it does not claim to be an exhaustive list of every Excel shortcut.
+An Agent Skill for looking up, verifying, teaching, and organizing Microsoft Excel keyboard shortcuts across Windows, macOS, and Excel for the web. It combines a source-tracked catalog with platform- and context-aware guidance; it is not an exhaustive list of every Excel shortcut.
 
-## What is included
+## Contents
 
 - `SKILL.md` — skill metadata, workflow, and accuracy rules.
-- `references/shortcut_catalog.csv` — curated shortcut records with platform, context, source URL, and verification date.
-- `references/catalog_schema.md` — catalog field definitions and maintenance rules.
-- `scripts/search_shortcuts.py` — standard-library CSV validation and local keyword/platform/category search.
+- `references/shortcut_catalog.csv` and `references/catalog_schema.md` — curated shortcut records and maintenance rules.
+- `scripts/search_shortcuts.py` — standard-library catalog validation and local keyword/platform/category search.
 - `scripts/benchmark_search.py` — repeatable synthetic-catalog performance benchmark.
-- `tests/` — functional, regression, CLI, and benchmark-harness tests.
+- `templates/` — industry-specific starter outlines for finance/accounting, sales/CRM, HR/recruiting, project management, operations/inventory, data analysis/BI, education administration, and healthcare administration.
+- `tests/` — functional, regression, CLI, benchmark, and template-integrity tests.
 
-## Requirements
+## Requirements and setup
 
-Python 3.10 or newer. The search tool and tests use only the Python standard library; no package installation is required.
-
-## Use the skill
-
-Place the complete `excel-shortcuts-coach` directory in the skills location supported by your agent. The directory must retain `SKILL.md`, `references/`, `scripts/`, and the catalog. See the [Agent Skills specification](https://agentskills.io/specification) for the portable skill-directory format.
-
-Run a local catalog search from the repository root:
+The scripts support Python 3.10 and newer and have no runtime third-party dependencies. The project uses [uv](https://docs.astral.sh/uv/) to create a local development environment and lock its optional development tool, Ruff. Install uv using Astral's official instructions, then run:
 
 ```bash
-python3 scripts/search_shortcuts.py "copy"
-python3 scripts/search_shortcuts.py "formula" --platform Windows --category Formula
+uv sync --locked
 ```
 
-The command reads the bundled catalog by default. It returns a non-zero exit status for no matches or an invalid catalog; use `--help` to see the available options.
+The project is script-oriented and is not built or installed as a Python distribution.
 
-## Tests and performance benchmark
+## Search the catalog
 
-Run the full functional and benchmark-harness test suite:
+Run from the repository root:
 
 ```bash
-python3 -m unittest discover -s tests -v
+uv run --locked python scripts/search_shortcuts.py "copy"
+uv run --locked python scripts/search_shortcuts.py "formula" --platform Windows --category Formula
 ```
 
-Run the optional synthetic performance benchmark:
+The command reads the bundled catalog by default. It returns a non-zero exit status for no matches or an invalid catalog. Use `--help` for the available options. You can also run it directly with `python3` without uv because the runtime tool uses only the standard library.
+
+## Tests, lint, and benchmark
+
+Run the functional suite and lint checks with the locked development environment:
 
 ```bash
-python3 scripts/benchmark_search.py --sizes 10000,50000,100000 --repeats 7
+uv run --locked python -m unittest discover -s tests -v
+uv run --locked ruff check scripts tests
 ```
 
-The benchmark creates temporary catalogs and removes them when finished. It reports catalog load/validation time and search latency for full-scan keyword misses, a match at the final record, and combined platform/category filters. Timing varies by machine; the script deliberately has no machine-dependent pass/fail threshold.
+Run the optional performance benchmark separately:
 
-## Updating the shortcut catalog
+```bash
+uv run --locked python scripts/benchmark_search.py --sizes 10000,50000,100000 --repeats 7
+```
 
-Read `references/catalog_schema.md` before changing the CSV. Keep one row per platform-specific action and context. Verify shortcuts against an authoritative source, prefer current Microsoft Support documentation, use a stable unique `XL`-plus-digits ID, and update `verified_on` only after checking the source. Do not infer a Mac mapping by replacing `Ctrl` with `Command`. Run the tests after any catalog or search-code change.
+The benchmark creates temporary catalogs and removes them afterward. It reports load/validation time and search latency for keyword misses, a match at the final record, and combined platform/category filters. Timing varies by machine; there is no machine-dependent pass/fail threshold.
 
-## Contributions and security
+## Industry templates
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the change and test process. See [SECURITY.md](SECURITY.md) for responsible vulnerability reporting.
+Choose a starter file from `templates/` when preparing a role-specific cheat sheet or training exercise. Each template points to candidate record IDs in the bundled catalog. Load those rows and verify platform, version, context, source, and verification date before presenting a shortcut. Do not infer macOS or web mappings from Windows records. Healthcare and education examples use synthetic-data/privacy reminders and are not legal, clinical, or regulatory advice.
 
-## License
+## Catalog maintenance
 
-This project is licensed under the [MIT License](LICENSE). The license text follows the standard template published by [Choose a License](https://choosealicense.com/licenses/mit/).
+Read `references/catalog_schema.md` before changing the CSV. Keep one row per platform-specific action and context. Verify shortcuts against an authoritative source, prefer current Microsoft Support documentation, use a stable unique `XL`-plus-digits ID, and update `verified_on` only after checking the source. Update tests or industry templates when their referenced records change, then run the test and lint commands above.
+
+## Contributions, security, and license
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the change process and [SECURITY.md](SECURITY.md) for vulnerability reporting. This project is licensed under the [MIT License](LICENSE).
