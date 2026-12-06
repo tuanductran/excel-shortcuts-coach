@@ -19,7 +19,7 @@ The scripts support Python 3.10 and newer and have no runtime third-party depend
 uv sync --locked
 ```
 
-The project is script-oriented and is not built or installed as a Python distribution.
+For installation, Python-version selection, dependency updates, lockfile maintenance, and troubleshooting, see the [uv Development Guide](docs/UV_GUIDE.md). The project is script-oriented and is not built or installed as a Python distribution.
 
 ## Search the catalog
 
