@@ -21,13 +21,30 @@ Run project commands from the repository root.
 uv sync --locked
 ```
 
-This creates or updates the local `.venv` from `pyproject.toml` and `uv.lock`, including the `dev` dependency group used for Ruff. The `--locked` flag requires the lockfile to match the project metadata and stops rather than silently changing it. The project is script-oriented and is not installed or built as a Python package.
+This creates or updates the local `.venv` from `pyproject.toml` and `uv.lock`, including the `dev` dependency group used for Ruff and pre-commit. The `--locked` flag requires the lockfile to match the project metadata and stops rather than silently changing it. The project is script-oriented and is not installed or built as a Python package.
 
 To check the environment:
 
 ```bash
 uv run --locked python --version
 uv run --locked ruff --version
+uv run --locked pre-commit --version
+```
+
+## Install the local Git hooks
+
+Install the pre-commit hook script into the current clone:
+
+```bash
+uv run --locked pre-commit install
+```
+
+After installation, Git runs the repository-local Ruff checks on staged Python files during each commit. The hooks call Ruff through `uv run --locked`, so they use the version resolved in `uv.lock` instead of creating a separate Ruff environment. The lint hook runs before the formatter. If a hook changes a file, review the change, stage it, and retry the commit.
+
+To run both hooks over all tracked files manually:
+
+```bash
+uv run --locked pre-commit run --all-files
 ```
 
 ## Run common project commands
@@ -39,11 +56,11 @@ uv run --locked python scripts/search_shortcuts.py "filter"
 uv run --locked python scripts/search_shortcuts.py "formula" --platform Windows --category Formula
 ```
 
-Run the complete unit test suite and lint checks:
+Run the complete unit test suite and pre-commit checks:
 
 ```bash
 uv run --locked python -m unittest discover -s tests -v
-uv run --locked ruff check scripts tests
+uv run --locked pre-commit run --all-files
 ```
 
 Run the optional synthetic-catalog performance benchmark separately:
@@ -72,7 +89,7 @@ CI passes its matrix version explicitly to uv, so each job actually runs under i
 
 ## Change dependencies and update the lockfile
 
-The current development dependency group contains Ruff. Add or remove development tools with uv:
+The current development dependency group contains Ruff and pre-commit. Add or remove development tools with uv:
 
 Replace `PACKAGE_NAME` with the real package distribution name before running a command:
 
@@ -93,8 +110,8 @@ These commands update project metadata and the lockfile. Review both `pyproject.
 ```bash
 uv lock --check
 uv sync --locked
+uv run --locked pre-commit run --all-files
 uv run --locked python -m unittest discover -s tests -v
-uv run --locked ruff check scripts tests
 ```
 
 Commit `pyproject.toml` and `uv.lock` together whenever dependency metadata changes. Do not hand-edit resolved package versions in `uv.lock`. Keep runtime dependencies empty unless the code actually needs them.
@@ -110,3 +127,5 @@ If a command uses the wrong Python interpreter, pass `--python <version>` to `uv
 - [uv projects](https://docs.astral.sh/uv/guides/projects/)
 - [Project dependencies](https://docs.astral.sh/uv/concepts/projects/dependencies/)
 - [Project lock and sync behavior](https://docs.astral.sh/uv/concepts/projects/sync/)
+- [Ruff pre-commit integration](https://docs.astral.sh/ruff/integrations/)
+- [pre-commit usage and configuration](https://pre-commit.com/)

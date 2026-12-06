@@ -29,18 +29,21 @@ def write_synthetic_catalog(path: Path, count: int) -> None:
         writer.writeheader()
         for index in range(count):
             last = index == count - 1
-            writer.writerow({
-                "id": f"XL{index + 1}",
-                "platform": ("Windows", "macOS", "Web")[index % 3],
-                "category": ("Navigation", "Formula", "Data", "Formatting")[index % 4],
-                "action": f"Synthetic action {index + 1}",
-                "shortcut": f"Ctrl+Alt+{index + 1}",
-                "sequence_type": "chord",
-                "context": f"Synthetic context for record {index + 1}",
-                "notes": f"Generated performance record {index + 1}" + (f" {TARGET_TOKEN}" if last else ""),
-                "source_url": "https://support.microsoft.com/example",
-                "verified_on": "2026-12-06",
-            })
+            writer.writerow(
+                {
+                    "id": f"XL{index + 1}",
+                    "platform": ("Windows", "macOS", "Web")[index % 3],
+                    "category": ("Navigation", "Formula", "Data", "Formatting")[index % 4],
+                    "action": f"Synthetic action {index + 1}",
+                    "shortcut": f"Ctrl+Alt+{index + 1}",
+                    "sequence_type": "chord",
+                    "context": f"Synthetic context for record {index + 1}",
+                    "notes": f"Generated performance record {index + 1}"
+                    + (f" {TARGET_TOKEN}" if last else ""),
+                    "source_url": "https://support.microsoft.com/example",
+                    "verified_on": "2026-12-06",
+                }
+            )
 
 
 def percentile(values: list[float], pct: float) -> float:
@@ -55,8 +58,11 @@ def percentile(values: list[float], pct: float) -> float:
 
 
 def time_search(
-    rows: list[dict[str, str]], query: str, repeats: int,
-    platform: str | None = None, category: str | None = None,
+    rows: list[dict[str, str]],
+    query: str,
+    repeats: int,
+    platform: str | None = None,
+    category: str | None = None,
 ) -> tuple[float, float, int]:
     samples = []
     result_count = None
@@ -88,21 +94,32 @@ def run_benchmark(sizes: list[int], repeats: int) -> list[dict[str, float | int]
             workloads = (
                 ("no_hit", "NotInCatalog", None, None, 0),
                 ("last_record_hit", TARGET_TOKEN, None, None, 1),
-                ("platform_category", "", "Windows", "Formula",
-                 sum(1 for row in rows if row["platform"] == "Windows" and row["category"] == "Formula")),
+                (
+                    "platform_category",
+                    "",
+                    "Windows",
+                    "Formula",
+                    sum(
+                        1
+                        for row in rows
+                        if row["platform"] == "Windows" and row["category"] == "Formula"
+                    ),
+                ),
             )
             for name, query, platform, category, expected in workloads:
                 p50_ms, p95_ms, count = time_search(rows, query, repeats, platform, category)
                 if count != expected:
                     raise RuntimeError(f"{name} expected {expected} results; got {count}")
-                results.append({
-                    "rows": size,
-                    "load_ms": round(load_ms, 3),
-                    "workload": name,
-                    "matches": count,
-                    "search_p50_ms": round(p50_ms, 3),
-                    "search_p95_ms": round(p95_ms, 3),
-                })
+                results.append(
+                    {
+                        "rows": size,
+                        "load_ms": round(load_ms, 3),
+                        "workload": name,
+                        "matches": count,
+                        "search_p50_ms": round(p50_ms, 3),
+                        "search_p95_ms": round(p95_ms, 3),
+                    }
+                )
             del rows
     return results
 
@@ -119,19 +136,30 @@ def parse_sizes(value: str) -> list[int]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sizes", type=parse_sizes, default=[10_000, 50_000, 100_000], help="Comma-separated row counts (default: 10000,50000,100000)")
-    parser.add_argument("--repeats", type=int, default=7, help="Search repetitions per workload (default: 7)")
+    parser.add_argument(
+        "--sizes",
+        type=parse_sizes,
+        default=[10_000, 50_000, 100_000],
+        help="Comma-separated row counts (default: 10000,50000,100000)",
+    )
+    parser.add_argument(
+        "--repeats", type=int, default=7, help="Search repetitions per workload (default: 7)"
+    )
     args = parser.parse_args(argv)
     if args.repeats < 1:
         parser.error("--repeats must be at least 1")
 
     results = run_benchmark(args.sizes, args.repeats)
-    print(f"Benchmark: {args.repeats} repetitions per full-scan query; load is a single measured pass.")
+    print(
+        f"Benchmark: {args.repeats} repetitions per full-scan query; load is a single measured pass."
+    )
     print("Search p50/p95 are milliseconds; load_ms includes CSV parsing and row validation.")
     print("Rows | Load ms | Workload       | Matches | Search p50 ms | Search p95 ms")
     print("-----|---------|----------------|---------|---------------|--------------")
     for row in results:
-        print(f"{row['rows']:>4} | {row['load_ms']:>7.3f} | {row['workload']:<14} | {row['matches']:>7} | {row['search_p50_ms']:>13.3f} | {row['search_p95_ms']:>12.3f}")
+        print(
+            f"{row['rows']:>4} | {row['load_ms']:>7.3f} | {row['workload']:<14} | {row['matches']:>7} | {row['search_p50_ms']:>13.3f} | {row['search_p95_ms']:>12.3f}"
+        )
     return 0
 
 

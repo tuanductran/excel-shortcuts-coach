@@ -13,13 +13,14 @@ An Agent Skill for looking up, verifying, teaching, and organizing Microsoft Exc
 
 ## Requirements and setup
 
-The scripts support Python 3.10 and newer and have no runtime third-party dependencies. The project uses [uv](https://docs.astral.sh/uv/) to create a local development environment and lock its optional development tool, Ruff. Install uv using Astral's official instructions, then run:
+The scripts support Python 3.10 and newer and have no runtime third-party dependencies. The project uses [uv](https://docs.astral.sh/uv/) to create a local development environment and lock its development tools, Ruff and pre-commit. Install uv using Astral's official instructions, then run:
 
 ```bash
 uv sync --locked
+uv run --locked pre-commit install
 ```
 
-For installation, Python-version selection, dependency updates, lockfile maintenance, and troubleshooting, see the [uv Development Guide](docs/UV_GUIDE.md). The project is script-oriented and is not built or installed as a Python distribution.
+The second command installs the repository's Git hook locally. It runs the uv-locked Ruff checks when you commit Python changes. For installation, Python-version selection, dependency updates, lockfile maintenance, and troubleshooting, see the [uv Development Guide](docs/UV_GUIDE.md). The project is script-oriented and is not built or installed as a Python distribution.
 
 ## Search the catalog
 
@@ -34,11 +35,11 @@ The command reads the bundled catalog by default. It returns a non-zero exit sta
 
 ## Tests, lint, and benchmark
 
-Run the functional suite and lint checks with the locked development environment:
+Run the functional suite and all pre-commit checks with the locked development environment:
 
 ```bash
 uv run --locked python -m unittest discover -s tests -v
-uv run --locked ruff check scripts tests
+uv run --locked pre-commit run --all-files
 ```
 
 Run the optional performance benchmark separately:

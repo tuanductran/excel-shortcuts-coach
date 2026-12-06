@@ -5,10 +5,11 @@ Thank you for helping improve Excel Shortcuts Coach. Keep files in the skill pac
 ## Contribution workflow
 
 1. Start from an up-to-date `main` branch and create a focused topic branch for the change. Keep unrelated fixes in separate changes.
-2. Install uv using the [uv Development Guide](docs/UV_GUIDE.md), then prepare the locked environment from the repository root:
+2. Install uv using the [uv Development Guide](docs/UV_GUIDE.md), then prepare the locked environment and install the local Git hooks from the repository root:
 
    ```bash
    uv sync --locked
+   uv run --locked pre-commit install
    ```
 
 3. Make the smallest complete change. Update relevant tests and documentation when behavior, catalog records, or templates change.
@@ -32,13 +33,13 @@ Run these commands from the repository root:
 ```bash
 uv lock --check
 uv sync --locked
+uv run --locked pre-commit run --all-files
 uv run --locked python -m unittest discover -s tests -v
-uv run --locked ruff check scripts tests
 ```
 
 If Manus's skill-creator validator is available in your environment, run its `quick_validate.py` against the repository as an additional check. That validator is an optional external tool, not a repository dependency.
 
-The CI workflow runs the unit tests and Ruff on Python 3.10 and 3.14. If you change the supported Python range or test configuration, update the CI matrix and documentation together.
+The CI workflow runs the pre-commit hooks and unit tests on Python 3.10 and 3.14. If you change the supported Python range or test configuration, update the CI matrix and documentation together.
 
 For performance work, run the benchmark separately and report tested row counts, repetitions, and measured statistics. Do not add brittle machine-specific timing assertions to the unit tests.
 

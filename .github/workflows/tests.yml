@@ -27,7 +27,7 @@ jobs:
           enable-cache: true
       - name: Sync locked environment
         run: uv sync --locked --python ${{ matrix.python-version }}
-      - name: Lint
-        run: uv run --locked --python ${{ matrix.python-version }} ruff check scripts tests
+      - name: Run pre-commit checks
+        run: uv run --locked --python ${{ matrix.python-version }} pre-commit run --all-files
       - name: Run test suite
         run: uv run --locked --python ${{ matrix.python-version }} python -m unittest discover -s tests -v

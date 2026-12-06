@@ -183,7 +183,9 @@ class FilteringTests(unittest.TestCase):
     def test_multiple_filters_intersect(self):
         matches = search_shortcuts.filter_rows(self.rows, "filter", "Web", "Data")
         self.assertTrue(matches)
-        self.assertTrue(all(row["platform"] == "Web" and row["category"] == "Data" for row in matches))
+        self.assertTrue(
+            all(row["platform"] == "Web" and row["category"] == "Data" for row in matches)
+        )
 
     def test_query_matches_shortcut_context_notes_and_category(self):
         checks = {
@@ -194,7 +196,10 @@ class FilteringTests(unittest.TestCase):
         }
         for query, expected_id in checks.items():
             with self.subTest(query=query):
-                self.assertIn(expected_id, {row["id"] for row in search_shortcuts.filter_rows(self.rows, query)})
+                self.assertIn(
+                    expected_id,
+                    {row["id"] for row in search_shortcuts.filter_rows(self.rows, query)},
+                )
 
     def test_blank_query_and_filters_return_all_records(self):
         self.assertEqual(search_shortcuts.filter_rows(self.rows, "  "), self.rows)
@@ -253,7 +258,9 @@ class MainFunctionTests(CatalogTestCase):
         return status, stdout.getvalue(), stderr.getvalue()
 
     def test_main_success_prints_result_and_source(self):
-        status, stdout, stderr = self.call_main("AutoSum", "--platform", "Windows", "--category", "Formula")
+        status, stdout, stderr = self.call_main(
+            "AutoSum", "--platform", "Windows", "--category", "Formula"
+        )
         self.assertEqual(status, 0)
         self.assertIn("[XL063]", stdout)
         self.assertIn("Source:   https://support.microsoft.com/", stdout)

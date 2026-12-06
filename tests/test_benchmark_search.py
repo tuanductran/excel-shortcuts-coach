@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 import sys
+
 SCRIPT_DIR = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPT_DIR))
 import benchmark_search  # noqa: E402
@@ -25,7 +26,10 @@ class BenchmarkHarnessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "catalog.csv"
             for count in (0, -1):
-                with self.subTest(count=count), self.assertRaisesRegex(ValueError, "count must be at least 1"):
+                with (
+                    self.subTest(count=count),
+                    self.assertRaisesRegex(ValueError, "count must be at least 1"),
+                ):
                     benchmark_search.write_synthetic_catalog(path, count)
 
     def test_nearest_rank_percentile(self):
@@ -45,7 +49,9 @@ class BenchmarkHarnessTests(unittest.TestCase):
 
     def test_small_benchmark_checks_search_and_platform_category_workloads(self):
         results = benchmark_search.run_benchmark([30], repeats=2)
-        self.assertEqual([row["workload"] for row in results], ["no_hit", "last_record_hit", "platform_category"])
+        self.assertEqual(
+            [row["workload"] for row in results], ["no_hit", "last_record_hit", "platform_category"]
+        )
         self.assertEqual([row["matches"] for row in results], [0, 1, 2])
         for row in results:
             self.assertEqual(row["rows"], 30)

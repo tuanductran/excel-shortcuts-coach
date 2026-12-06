@@ -14,8 +14,16 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CATALOG = ROOT / "references" / "shortcut_catalog.csv"
 FIELDS = [
-    "id", "platform", "category", "action", "shortcut", "sequence_type",
-    "context", "notes", "source_url", "verified_on",
+    "id",
+    "platform",
+    "category",
+    "action",
+    "shortcut",
+    "sequence_type",
+    "context",
+    "notes",
+    "source_url",
+    "verified_on",
 ]
 
 
@@ -44,7 +52,9 @@ def load_rows(path: Path) -> list[dict[str, str]]:
         try:
             parsed_date = date.fromisoformat(row["verified_on"])
         except ValueError as exc:
-            raise ValueError(f"Invalid verified_on date at CSV line {line}: {row['verified_on']!r}") from exc
+            raise ValueError(
+                f"Invalid verified_on date at CSV line {line}: {row['verified_on']!r}"
+            ) from exc
         if parsed_date.isoformat() != row["verified_on"]:
             raise ValueError(f"Invalid verified_on date at CSV line {line}: {row['verified_on']!r}")
         parsed_url = urlparse(row["source_url"])
@@ -54,23 +64,34 @@ def load_rows(path: Path) -> list[dict[str, str]]:
 
 
 def filter_rows(
-    rows: list[dict[str, str]], query: str = "", platform: str | None = None,
+    rows: list[dict[str, str]],
+    query: str = "",
+    platform: str | None = None,
     category: str | None = None,
 ) -> list[dict[str, str]]:
     needle = query.casefold().strip()
     platform_filter = platform.strip().casefold() if platform else ""
     category_filter = category.strip().casefold() if category else ""
     return [
-        row for row in rows
+        row
+        for row in rows
         if (not platform_filter or row["platform"].casefold() == platform_filter)
         and (not category_filter or row["category"].casefold() == category_filter)
-        and (not needle or any(needle in row[key].casefold() for key in ("action", "shortcut", "context", "notes", "category")))
+        and (
+            not needle
+            or any(
+                needle in row[key].casefold()
+                for key in ("action", "shortcut", "context", "notes", "category")
+            )
+        )
     ]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("query", nargs="?", default="", help="Search action, key, context, or notes")
+    parser.add_argument(
+        "query", nargs="?", default="", help="Search action, key, context, or notes"
+    )
     parser.add_argument("--platform", help="Exact platform filter, e.g. Windows")
     parser.add_argument("--category", help="Exact category filter, e.g. Formula")
     parser.add_argument("--limit", type=int, default=30, help="Maximum rows to print (default: 30)")
